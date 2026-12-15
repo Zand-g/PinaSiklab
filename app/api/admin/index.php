@@ -4,10 +4,10 @@ require_once __DIR__ . '/../_shared/bootstrap.php';
 $action = api_start();
 $in = body();
 
-// ---- Sign-in (fixed demo PIN; replace with real accounts before use) ----
+// ---- Sign-in (demo PIN from settings; replace with real accounts before use) ----
 if ($action === 'login') {
     $pin = clean_text($in['pin'] ?? '', 10);
-    $expected = '9999';
+    $expected = (string) setting('admin_pin');
     if ($expected === '' || $pin === '' || !hash_equals($expected, $pin)) {
         fail('bad_pin');
     }
@@ -72,7 +72,7 @@ function setting_guard(string $key, string $value): void
     if ($key === 'flag_jump_multiple' && (!is_numeric($value) || (float) $value <= 0)) {
         fail('bad_setting');
     }
-    if ($key === 'admin_pin') {
+    if ($key === 'admin_pin' && (strlen($value) < 4 || strlen($value) > 10)) {
         fail('bad_setting');
     }
     if ($key === 'carbon_factor_kg_co2e_per_kg' && (!is_numeric($value) || (float) $value <= 0 || (float) $value > 10)) {

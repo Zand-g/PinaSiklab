@@ -9,7 +9,7 @@ The requirements name **City Admins** separately from station staff, supervisors
 viewers, facility staff, auditors and platform admins (FR76). A City Admin owns the city's
 settings and money decisions, but does not replace station staff at the scale.
 
-The prototype uses a single hardcoded demo PIN (`9999`). Real use
+The prototype uses a single demo PIN (`9999`, stored in the `admin_pin` setting). Real use
 needs the role-based accounts from the ERD, not a shared PIN.
 
 ## 2. What the admin should be able to CRUD and search

@@ -354,6 +354,8 @@ function settingFields(row) {
   let value = { k: 'v', label: 'Value', required: true };
   if (['baseline_mode', 'funding_active'].includes(key)) {
     value = { k: 'v', label: 'Value', type: 'select', options: [['0', 'Off'], ['1', 'On']] };
+  } else if (key === 'admin_pin') {
+    value = { k: 'v', label: 'Value', type: 'password' };
   } else if (['payout_threshold', 'flag_jump_multiple', 'carbon_factor_kg_co2e_per_kg'].includes(key)) {
     value = { k: 'v', label: 'Value', type: 'number', step: '0.0001' };
   }
