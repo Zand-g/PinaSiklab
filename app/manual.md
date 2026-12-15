@@ -13,7 +13,7 @@ WasteLedger PH is a prototype of the farmer/vendor app and the weigh-station sta
 2. Copy the whole `app` folder into `D:\xampp\htdocs\` and rename the copy to `wasteledger`. You should now have `D:\xampp\htdocs\wasteledger\index.html`.
 3. Open [http://localhost/wasteledger/](http://localhost/wasteledger/).
 4. Press **Set up demo database**. This creates the `wasteledger_demo` database and loads the sample data. You only do this once.
-5. The launcher now shows three buttons: **Farmer and vendor app**, **Station staff app** and **Demo Controls**.
+5. The launcher now shows four buttons: **Farmer and vendor app**, **Station staff app**, **City Admin** and **Demo Controls**.
 
 Copy the folder again after you change any file, or work directly inside `htdocs\wasteledger`.
 
@@ -70,6 +70,7 @@ Change them there if your MySQL has a password or uses another port.
 | Kuya Jun, station staff | PIN `1234` | Station app |
 | Ate Carmen, station staff | PIN `5678` | Station app |
 | Kuya Dante, station staff | PIN `2468` | Station app |
+| City Admin | PIN `9999` | Admin app: CRUD/search, payouts, carbon credits, system log |
 | Demo Controls | No login | Stand-in for City Admin |
 
 Every supplier uses the SMS code `482619`, which the app shows on screen.
@@ -98,4 +99,4 @@ Open **Demo Controls** and press **Reset demo data**. This erases everything in 
 
 ## 10. Before real use
 
-The logins are demo-only and Demo Controls has no login, so don't host this publicly. Use only sample data. Don't enter real names, phone numbers or payout accounts.
+The logins are demo-only, the City Admin uses a shared PIN, and Demo Controls has no login, so don't host this publicly. Use only sample data. Don't enter real names, phone numbers or payout accounts. The carbon factor and registry in Settings are sample values, not verified credits.

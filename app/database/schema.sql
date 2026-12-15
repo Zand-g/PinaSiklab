@@ -1,7 +1,8 @@
 -- WasteLedger PH prototype schema. Re-running this wipes the demo data.
 -- Prototype only: the team's ERD should supersede it.
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS audit_log, manifests, calibration_logs, messages, payouts, corrections,
+DROP TABLE IF EXISTS audit_log, carbon_credit_events, carbon_credit_dropoffs, carbon_credits,
+  manifests, calibration_logs, messages, payouts, corrections,
   ledger_entries, dropoffs, crate_events, crates, coop_members, suppliers, staff, stations, rates, settings;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -23,7 +24,8 @@ CREATE TABLE rates (
 
 CREATE TABLE stations (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(80) NOT NULL
+  name VARCHAR(80) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1
 );
 
 CREATE TABLE staff (
@@ -31,6 +33,7 @@ CREATE TABLE staff (
   station_id INT NOT NULL,
   name VARCHAR(80) NOT NULL,
   pin VARCHAR(10) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
   FOREIGN KEY (station_id) REFERENCES stations(id)
 );
 
@@ -43,7 +46,7 @@ CREATE TABLE suppliers (
   mobile VARCHAR(11) NOT NULL UNIQUE,
   payout_channel ENUM('gcash','bank') NOT NULL DEFAULT 'gcash',
   payout_account VARCHAR(40) NOT NULL,
-  status ENUM('pending','active','rejected') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','active','rejected','inactive') NOT NULL DEFAULT 'pending',
   tag ENUM('additional','existing') NULL,
   ubak TINYINT(1) NOT NULL DEFAULT 0,
   reject_reason VARCHAR(160) NULL,
@@ -177,10 +180,62 @@ CREATE TABLE calibration_logs (
   created_at DATETIME NOT NULL
 );
 
+-- FR79: append-only system log. Before/after snapshots make corrections traceable.
 CREATE TABLE audit_log (
   id INT AUTO_INCREMENT PRIMARY KEY,
   actor VARCHAR(80) NOT NULL,
   action VARCHAR(40) NOT NULL,
+  entity_type VARCHAR(40) NULL,
+  entity_id VARCHAR(40) NULL,
   detail VARCHAR(240) NULL,
+  before_data TEXT NULL,
+  after_data TEXT NULL,
+  ip VARCHAR(45) NULL,
   created_at DATETIME NOT NULL
+);
+
+-- The log can be added to but never changed or deleted.
+CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON audit_log FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'audit_log is append-only';
+CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'audit_log is append-only';
+
+-- FR83: carbon credits are built only from verified diversion records.
+-- Each drop-off may be counted once across all credit batches (UNIQUE dropoff_id).
+CREATE TABLE carbon_credits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  credit_no VARCHAR(24) NOT NULL UNIQUE,
+  period_start DATE NOT NULL,
+  period_end DATE NOT NULL,
+  basis_kg DECIMAL(12,1) NOT NULL,
+  factor_kg_co2e_per_kg DECIMAL(10,4) NOT NULL,
+  tonnes_co2e DECIMAL(12,4) NOT NULL,
+  status ENUM('draft','verified','issued','retired','void') NOT NULL DEFAULT 'draft',
+  registry_ref VARCHAR(60) NULL,
+  notes VARCHAR(240) NULL,
+  created_by VARCHAR(80) NOT NULL,
+  created_at DATETIME NOT NULL,
+  verified_by VARCHAR(80) NULL,
+  verified_at DATETIME NULL,
+  issued_by VARCHAR(80) NULL,
+  issued_at DATETIME NULL,
+  retired_by VARCHAR(80) NULL,
+  retired_at DATETIME NULL
+);
+
+CREATE TABLE carbon_credit_dropoffs (
+  credit_id INT NOT NULL,
+  dropoff_id INT NOT NULL,
+  PRIMARY KEY (credit_id, dropoff_id),
+  UNIQUE (dropoff_id),
+  FOREIGN KEY (credit_id) REFERENCES carbon_credits(id),
+  FOREIGN KEY (dropoff_id) REFERENCES dropoffs(id)
+);
+
+CREATE TABLE carbon_credit_events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  credit_id INT NOT NULL,
+  action VARCHAR(20) NOT NULL,
+  detail VARCHAR(240) NULL,
+  actor VARCHAR(80) NOT NULL,
+  created_at DATETIME NOT NULL,
+  FOREIGN KEY (credit_id) REFERENCES carbon_credits(id)
 );

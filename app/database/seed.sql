@@ -5,7 +5,11 @@ INSERT INTO settings (k, v, note) VALUES
  ('funding_active', '1', 'FR50: 0 = payouts blocked'),
  ('flag_jump_multiple', '3', 'Sample value: flag a load this many times above the supplier average'),
  ('demo_otp', '482619', 'Demo only; no SMS is really sent'),
- ('station_hotline', '[STATION HOTLINE]', 'Placeholder');
+ ('station_hotline', '[STATION HOTLINE]', 'Placeholder'),
+ ('admin_pin', '9999', 'Demo only: City Admin PIN. Change before any real use.'),
+ ('admin_name', 'City Admin', 'Name shown in the admin app and system log'),
+ ('carbon_factor_kg_co2e_per_kg', '0.5800', 'Sample factor; replace with a verified local emission factor'),
+ ('carbon_registry', 'Demo Carbon Registry', 'Sample registry name for issued credits');
 
 INSERT INTO rates (effective_at, clean, minor, existing_bonus, changed_by) VALUES
  ('2026-01-01 00:00:00', 0.60, NULL, NULL, 'Seed data');
@@ -70,7 +74,7 @@ INSERT INTO crates (code, supplier_id, tare_kg, capacity_kg) VALUES
  ('CR-0215A','S-0215',2.0,100.0), ('CR-0215B','S-0215',2.0,100.0), ('CR-0120A','S-0120',1.5,30.0);
 
 INSERT INTO dropoffs (id, client_uuid, record_no, supplier_id, crate_code, member_id, station_id, staff_id, device, gross_kg, tare_kg, net_kg, grade, reason, rate_applied, amount, pay_note, photo_name, occurred_at, synced_at, manifest_id, composted) VALUES
- (6,'seed-6','WL-SEED-0006','S-0215','CR-0215A',5,1,2,'Station phone 1',64.0,2.0,62.0,'clean',NULL,0.60,37.20,'paid','placeholder-photo.svg',NOW() - INTERVAL 3 HOUR,NOW() - INTERVAL 3 HOUR,NULL,0),
+ (6,'seed-6','WL-SEED-0006','S-0215','CR-0215A',5,1,2,'Station phone 1',64.0,2.0,62.0,'clean',NULL,0.60,37.20,'paid','placeholder-photo.svg',NOW() - INTERVAL 3 HOUR,NOW() - INTERVAL 3 HOUR,NULL,1),
  (7,'seed-7','WL-SEED-0007','S-0120','CR-0120A',NULL,1,3,'Station phone 1',11.5,1.5,10.0,'minor','mixed',NULL,0,'tbd','placeholder-photo.svg',NOW() - INTERVAL 2 HOUR,NOW() - INTERVAL 2 HOUR,NULL,0);
 
 INSERT INTO payouts (id, ref, supplier_id, amount, status, approved_at, created_at, updated_at) VALUES
@@ -92,3 +96,18 @@ INSERT INTO messages (supplier_id, direction, body, created_at) VALUES
  ('S-0120','out','WasteLedger: Saan a naipatulod ti P205.00. Naisubli daytoy iti balansem. Mapan iti timbangan tapno makita ti accountmo.',NOW() - INTERVAL 2 DAY),
  ('S-0120','out','WasteLedger: 10.0 kg Bassit a nalaokan. Bayad: [TBD]. Balanse: P205.00.',NOW() - INTERVAL 2 HOUR),
  ('S-0302','out','WasteLedger: Hindi naaprubahan ang aplikasyon mo. Dahilan: Sample reason: could not be confirmed in person.',NOW() - INTERVAL 4 DAY);
+
+-- FR83: one sample carbon credit batch from facility-confirmed, accepted loads (drop-offs 3 and 6 = 142.0 kg).
+INSERT INTO carbon_credits (id, credit_no, period_start, period_end, basis_kg, factor_kg_co2e_per_kg, tonnes_co2e, status, registry_ref, notes, created_by, created_at, verified_by, verified_at, issued_by, issued_at)
+VALUES (1, 'CC-DEMO-0001', DATE_SUB(CURDATE(), INTERVAL 30 DAY), CURDATE(), 142.0, 0.5800, 0.0824, 'issued', 'DEMO-CC-0001', 'Sample batch from verified, composted loads.', 'Seed data', NOW() - INTERVAL 1 DAY, 'Seed data', NOW() - INTERVAL 1 DAY, 'Seed data', NOW() - INTERVAL 1 DAY);
+INSERT INTO carbon_credit_dropoffs (credit_id, dropoff_id) VALUES (1, 3), (1, 6);
+INSERT INTO carbon_credit_events (credit_id, action, detail, actor, created_at) VALUES
+ (1, 'generated', '142.0 kg basis from 2 verified drop-offs', 'Seed data', NOW() - INTERVAL 1 DAY),
+ (1, 'verified', 'Diversion records checked', 'Seed data', NOW() - INTERVAL 1 DAY),
+ (1, 'issued', 'Registry ref DEMO-CC-0001', 'Seed data', NOW() - INTERVAL 1 DAY);
+
+-- FR79: sample rows so the System Log is not empty on first run.
+INSERT INTO audit_log (actor, action, entity_type, entity_id, detail, ip, created_at) VALUES
+ ('Seed data', 'install', 'database', NULL, 'Demo database created', NULL, NOW() - INTERVAL 2 DAY),
+ ('staff 1', 'sign_in', 'staff', '1', 'Kuya Jun signed in', NULL, NOW() - INTERVAL 1 DAY),
+ ('Seed data', 'carbon_credit', 'carbon_credit', 'CC-DEMO-0001', 'Sample carbon credit issued', NULL, NOW() - INTERVAL 1 DAY);

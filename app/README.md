@@ -1,6 +1,6 @@
 # WasteLedger PH: clickable prototype
 
-A working prototype of the farmer/vendor app and the station staff app. Built with HTML, CSS, JavaScript, PHP and MySQL. All data is sample data, no real SMS is sent and no real money moves.
+A working prototype of the farmer/vendor app, the station staff app, the City Admin app and Demo Controls. Built with HTML, CSS, JavaScript, PHP and MySQL. All data is sample data, no real SMS is sent and no real money moves.
 
 ## Run it
 
@@ -18,12 +18,13 @@ The layout follows the team's VitaCarnis project (`9628-slavesofdayrit`).
 
 ```
 app/
-├── index.html              Launcher: checks the database, links to the three apps
+├── index.html              Launcher: checks the database, links to the apps
 ├── offline.html            Shown when a page was never saved for offline use
 ├── manifest.json           Install-as-app settings
 ├── sw.js                   Service worker: lets the station app reopen offline
 ├── api/
 │   ├── _shared/            bootstrap.php (database + helpers), config.php, sms.php
+│   ├── admin/              City Admin: CRUD/search, payouts, carbon credits, system log
 │   ├── applications/       Supplier applications and activation
 │   ├── auth/               Supplier SMS-code login, staff PIN login
 │   ├── dropoffs/           Weigh-ins, offline sync, corrections
@@ -40,8 +41,9 @@ app/
 │   ├── app.js              Launcher logic
 │   ├── core/utils.js       Shared helpers, icons, APP_ROOT
 │   ├── services/           api.js (calls the PHP API), sw-register.js
-│   └── features/           station.js, supplier.js, demo.js and their translations
+│   └── features/           admin.js, station.js, supplier.js, demo.js and translations
 └── pages/
+    ├── admin/dashboard.html
     ├── demo/dashboard.html
     ├── station/dashboard.html
     └── supplier/dashboard.html
@@ -65,6 +67,7 @@ Every API endpoint is `api/<name>/index.php?action=<action>`. Scripts find the a
 | Kuya Jun, station staff | PIN `1234` | Station app |
 | Ate Carmen, station staff | PIN `5678` | Station app |
 | Kuya Dante, station staff | PIN `2468` | Station app |
+| City Admin | PIN `9999` | Admin app: CRUD/search, payouts, carbon credits, system log |
 | Demo Controls | No login | Stand-in for City Admin |
 
 Every supplier uses the SMS code `482619`, which the app shows on screen.
@@ -77,6 +80,7 @@ Every supplier uses the SMS code `482619`, which the app shows on screen.
 4. **Supplier:** log in as Ben. The balance has passed ₱200, there is a new receipt in Messages, and **My payout** shows that it was reached.
 5. **Demo Controls:** generate the list and approve it. The tracker moves to sending. Mark it **Sent** or **Failed**. Failed puts the money back in the balance.
 6. **Application:** in the supplier app, choose "Apply". In the station app, open More tools → Applications, then activate it. The new supplier can now log in.
+7. **City Admin:** open the admin app with PIN `9999`. Search a supplier, edit a crate, add a rate version, approve a payout, generate a carbon credit batch, and open the System Log to see every change.
 
 ## What is simulated
 
@@ -84,13 +88,14 @@ Every supplier uses the SMS code `482619`, which the app shows on screen.
 - Camera: shows a placeholder image.
 - SMS: saved in the database and shown in Messages.
 - Photo: a placeholder in `assets/images/`. The logo is `assets/images/logo.png`, and the app icons are in `assets/icons/`.
+- Carbon credits: the sample factor `0.5800` kg CO2e per kg is illustrative. Replace it in Settings with a verified local factor before using any credit number.
 
 ## Not built
 
-City Admin dashboard, rates screen, billing, reports and PDF statements, facility app, supervisor approval for corrections (threshold is [TBD]), GPS capture, public page, household features.
+Facility app and intake matching, market-section and device screens, role-based user accounts and per-city tenancy, billing, reports and PDF statements, supervisor approval for corrections (threshold is [TBD]), GPS capture, public page, household features. The admin app uses a demo PIN; it is not production authentication.
 
 ## Before real use
 
-The login is demo-only and Demo Controls has no login, so **don't host this publicly**. Ilokano text needs a native speaker's review. The database in `database/` is a prototype and should be replaced by the team's ERD.
+The logins are demo-only and the admin app uses a shared PIN, so **don't host this publicly**. Ilokano text needs a native speaker's review. The database in `database/` is a prototype and should be replaced by the team's ERD. The carbon factor and registry are sample values, not verified credits.
 
 [TBD] values are `NULL` in the `rates` table. Those loads credit ₱0.00 and show "Rate [TBD]" until a value is entered.

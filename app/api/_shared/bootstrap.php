@@ -108,10 +108,19 @@ function rate_at(string $when): array
     return $row;
 }
 
-function audit(string $actor, string $action, string $detail = ''): void
+function audit(string $actor, string $action, string $detail = '', ?string $entityType = null, ?string $entityId = null, ?array $before = null, ?array $after = null): void
 {
-    db()->prepare('INSERT INTO audit_log (actor, action, detail, created_at) VALUES (?, ?, ?, ?)')
-        ->execute([$actor, $action, mb_substr($detail, 0, 240), now()]);
+    $snapshot = fn(?array $data): ?string => $data === null ? null : json_encode($data, JSON_UNESCAPED_UNICODE);
+    db()->prepare('INSERT INTO audit_log (actor, action, entity_type, entity_id, detail, before_data, after_data, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([
+            $actor, $action, $entityType, $entityId, mb_substr($detail, 0, 240),
+            $snapshot($before), $snapshot($after), $_SERVER['REMOTE_ADDR'] ?? null, now(),
+        ]);
+}
+
+function audit_change(string $actor, string $action, string $entityType, string $entityId, ?array $before, ?array $after, string $detail = ''): void
+{
+    audit($actor, $action, $detail, $entityType, $entityId, $before, $after);
 }
 
 function get_supplier(string $id): ?array
@@ -141,6 +150,14 @@ function require_supplier(): string
         fail('not_logged_in', 401);
     }
     return $_SESSION['supplier_id'];
+}
+
+function require_admin(): array
+{
+    if (empty($_SESSION['admin'])) {
+        fail('admin_login_required', 401);
+    }
+    return $_SESSION['admin'];
 }
 
 function valid_mobile(string $mobile): bool

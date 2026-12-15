@@ -170,6 +170,15 @@
 | FR84 | The system shall monitor a partner biodigester's feed and gas output through IoT sensors, using the same records. (Later phase) |
 | FR85 | The system shall provide intake and inventory tools for composting and black soldier fly partners. (Later phase) |
 
+
+### Carbon Credits (Prototype Extension)
+
+| ID | Functional Requirement |
+|----|------------------------|
+| FR86 | The system shall generate a carbon credit batch from accepted, facility-confirmed drop-offs from suppliers tagged additional for a selected period, and shall count each drop-off in at most one batch. |
+| FR87 | The system shall calculate each carbon credit batch's basis in kilograms and its tonnes of CO2e using a configurable emission factor, and shall keep the factor, period, creator, and timestamp. |
+| FR88 | The system shall allow city admins to verify, issue, retire, or void a carbon credit batch, and shall record each action with the user, time, and reference. |
+
 ## Non-Functional Requirements
 
 | ID | Non-Functional Requirement |

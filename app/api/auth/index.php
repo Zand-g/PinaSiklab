@@ -38,7 +38,7 @@ switch ($action) {
         json_out(['ok' => true]);
 
     case 'staff_login':
-        $stmt = db()->prepare('SELECT s.id, s.name, s.station_id, t.name AS station FROM staff s JOIN stations t ON t.id = s.station_id WHERE s.pin = ?');
+        $stmt = db()->prepare('SELECT s.id, s.name, s.station_id, t.name AS station FROM staff s JOIN stations t ON t.id = s.station_id WHERE s.pin = ? AND s.is_active = 1 AND t.is_active = 1');
         $stmt->execute([clean_text($in['pin'] ?? '', 10)]);
         $staff = $stmt->fetch();
         if (!$staff) {

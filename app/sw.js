@@ -1,6 +1,6 @@
 // Lets the station app reopen with no signal. Network first, so edits always show when online.
 // Bump CACHE whenever a file in SHELL changes name or location.
-const CACHE = 'wl-station-v4';
+const CACHE = 'wl-station-v5';
 const SHELL = [
   './', './index.html', './offline.html', './manifest.json',
   './pages/station/dashboard.html', './pages/supplier/dashboard.html',
