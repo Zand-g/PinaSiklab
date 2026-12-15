@@ -268,7 +268,7 @@ INSERT INTO stations (id, name) VALUES (1, 'Baguio Public Market');
 INSERT INTO staff (id, station_id, name, pin) VALUES (1, 1, 'Kuya Jun', '1234');
 
 INSERT INTO suppliers (id, type, name, section, mobile, payout_channel, payout_account, status, tag, ubak, consent_at, consent_by, lang, created_at) VALUES
- ('S-0207','coop','Ben Dulnuan Â· Atok Farmers Co-op','Atok, Benguet','09170000207','gcash','09170000207','active','additional',0,NOW() - INTERVAL 40 DAY,1,'fil',NOW() - INTERVAL 40 DAY),
+ ('S-0207','coop','Ben Dulnuan · Atok Farmers Co-op','Atok, Benguet','09170000207','gcash','09170000207','active','additional',0,NOW() - INTERVAL 40 DAY,1,'fil',NOW() - INTERVAL 40 DAY),
  ('S-0112','vendor','Nena Bautista','Vegetable Section, Stall 12','09170000112','gcash','09170000112','active','additional',1,NOW() - INTERVAL 30 DAY,1,'fil',NOW() - INTERVAL 30 DAY),
  ('S-0145','vendor','Luz Pacio','Dry Goods Row, Stall 45','09170000145','gcash','09170000145','active','additional',0,NOW() - INTERVAL 20 DAY,1,'ilo',NOW() - INTERVAL 20 DAY),
  ('S-0188','vendor','Jenny Ramos','Fruit Section, Stall 8','09170000188','gcash','09170000188','active','existing',0,NOW() - INTERVAL 20 DAY,1,'en',NOW() - INTERVAL 20 DAY);
@@ -311,12 +311,12 @@ INSERT INTO staff (id, station_id, name, pin) VALUES (2, 1, 'Ate Carmen', '5678'
 -- S-0120: vendor whose last payout failed and went back to the balance.
 -- S-0302: rejected applicant. S-0303: co-op still waiting for staff.
 INSERT INTO suppliers (id, type, name, section, mobile, payout_channel, payout_account, status, tag, ubak, consent_at, consent_by, lang, created_at) VALUES
- ('S-0215','coop','Elena Bayang Â· La Trinidad Growers Co-op','La Trinidad, Benguet','09170000215','bank','Landbank 0000-0215-00','active','additional',0,NOW() - INTERVAL 50 DAY,2,'en',NOW() - INTERVAL 50 DAY),
+ ('S-0215','coop','Elena Bayang · La Trinidad Growers Co-op','La Trinidad, Benguet','09170000215','bank','Landbank 0000-0215-00','active','additional',0,NOW() - INTERVAL 50 DAY,2,'en',NOW() - INTERVAL 50 DAY),
  ('S-0120','vendor','Carlo Dumalo','Vegetable Section, Stall 20','09170000120','gcash','09170000120','active','additional',0,NOW() - INTERVAL 35 DAY,3,'ilo',NOW() - INTERVAL 35 DAY);
 INSERT INTO suppliers (id, type, name, section, mobile, payout_channel, payout_account, status, reject_reason, lang, created_at) VALUES
  ('S-0302','vendor','Mario Calpito','Meat Section, Stall 2','09170000302','gcash','09170000302','rejected','Sample reason: could not be confirmed in person','fil',NOW() - INTERVAL 5 DAY);
 INSERT INTO suppliers (id, type, name, section, mobile, payout_channel, payout_account, status, lang, created_at) VALUES
- ('S-0303','coop','Joel Bantog Â· Kapangan Farmers Association','Kapangan, Benguet','09170000303','gcash','09170000303','pending','fil',NOW() - INTERVAL 2 DAY);
+ ('S-0303','coop','Joel Bantog · Kapangan Farmers Association','Kapangan, Benguet','09170000303','gcash','09170000303','pending','fil',NOW() - INTERVAL 2 DAY);
 
 INSERT INTO coop_members (id, supplier_id, name) VALUES (4,'S-0215','Elena Bayang'), (5,'S-0215','Rudy Pacyaya'), (6,'S-0215','Grace Ognayon');
 

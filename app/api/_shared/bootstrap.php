@@ -16,9 +16,12 @@ function db(): PDO
 {
     static $pdo = null;
     if ($pdo === null) {
-        $pdo = db_server();
-        $pdo->exec('USE `' . DB_NAME . '`');
-        $pdo->exec("SET time_zone = '+08:00'");
+        // Keep the connection only once the database is selected. Otherwise a check made before
+        // the first install would leave a connection with no database for the rest of the request.
+        $conn = db_server();
+        $conn->exec('USE `' . DB_NAME . '`');
+        $conn->exec("SET time_zone = '+08:00'");
+        $pdo = $conn;
     }
     return $pdo;
 }

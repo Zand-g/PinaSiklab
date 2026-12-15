@@ -4,6 +4,9 @@ $action = api_start();
 $staff = require_staff();
 $in = body();
 
+// A load's weight after its latest correction (FR31 keeps the original on the drop-off row).
+const NET_NOW = 'COALESCE((SELECT c.new_net_kg FROM corrections c WHERE c.dropoff_id = d.id ORDER BY c.id DESC LIMIT 1), d.net_kg)';
+
 switch ($action) {
     case 'bootstrap': // FR27: everything the phone must cache to work offline.
         $suppliers = db()->query("SELECT id, type, name, section, mobile, tag, ubak FROM suppliers WHERE status = 'active' ORDER BY name")->fetchAll();
@@ -73,14 +76,14 @@ switch ($action) {
     case 'manifests':
         $stmt = db()->prepare('SELECT * FROM manifests WHERE station_id = ? ORDER BY id DESC LIMIT 10');
         $stmt->execute([$staff['station_id']]);
-        $open = db()->prepare("SELECT COUNT(*) AS crates, COALESCE(SUM(net_kg), 0) AS kg FROM dropoffs WHERE station_id = ? AND manifest_id IS NULL AND grade <> 'rejected'");
+        $open = db()->prepare("SELECT COUNT(*) AS crates, COALESCE(SUM(" . NET_NOW . "), 0) AS kg FROM dropoffs d WHERE d.station_id = ? AND d.manifest_id IS NULL AND d.grade <> 'rejected'");
         $open->execute([$staff['station_id']]);
         json_out(['ok' => true, 'manifests' => $stmt->fetchAll(), 'open' => $open->fetch()]);
 
     case 'create_manifest': // FR22
         $pdo = db();
         $pdo->beginTransaction();
-        $open = $pdo->prepare("SELECT COUNT(*) AS crates, COALESCE(SUM(net_kg), 0) AS kg FROM dropoffs WHERE station_id = ? AND manifest_id IS NULL AND grade <> 'rejected' FOR UPDATE");
+        $open = $pdo->prepare("SELECT COUNT(*) AS crates, COALESCE(SUM(" . NET_NOW . "), 0) AS kg FROM dropoffs d WHERE d.station_id = ? AND d.manifest_id IS NULL AND d.grade <> 'rejected' FOR UPDATE");
         $open->execute([$staff['station_id']]);
         $totals = $open->fetch();
         if ((int) $totals['crates'] === 0) {

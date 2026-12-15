@@ -441,6 +441,14 @@ switch ($action) {
         if ($pin !== '' && !preg_match('/^\d{4,10}$/', $pin)) {
             fail('bad_pin');
         }
+        // Sign-in is by PIN alone, so two staff with one PIN would log each other's drop-offs.
+        if ($pin !== '') {
+            $taken = db()->prepare('SELECT COUNT(*) FROM staff WHERE pin = ? AND id <> ?');
+            $taken->execute([$pin, $id]);
+            if ((int) $taken->fetchColumn() > 0) {
+                fail('pin_taken', 409);
+            }
+        }
         if ($id === 0) {
             if ($pin === '') {
                 fail('missing_fields');
@@ -457,7 +465,8 @@ switch ($action) {
         if (!$before) {
             fail('not_found', 404);
         }
-        if (!$active && (int) $before['is_active'] === 1) {
+        $leavesStation = (int) $before['is_active'] === 1 && (!$active || $stationId !== (int) $before['station_id']);
+        if ($leavesStation) {
             $activeCount = db()->prepare('SELECT COUNT(*) FROM staff WHERE station_id = ? AND is_active = 1');
             $activeCount->execute([(int) $before['station_id']]);
             if ((int) $activeCount->fetchColumn() <= 1) {
@@ -516,11 +525,27 @@ switch ($action) {
         } else {
             $effective = date('Y-m-d H:i:s', strtotime($effective));
         }
-        $clean = (float) ($in['clean'] ?? -1);
-        $minor = trim((string) ($in['minor'] ?? '')) === '' ? null : (float) $in['minor'];
-        $bonus = trim((string) ($in['existing_bonus'] ?? '')) === '' ? null : (float) $in['existing_bonus'];
-        if ($clean < 0 || ($minor !== null && $minor < 0) || ($bonus !== null && $bonus < 0)) {
+        // Clean is required. Minor and existing bonus may stay blank, which means [TBD] and pays nothing.
+        $num = function ($v): ?float {
+            $v = trim((string) ($v ?? ''));
+            if ($v === '') {
+                return null;
+            }
+            if (!is_numeric($v) || (float) $v < 0) {
+                fail('bad_rate');
+            }
+            return round((float) $v, 2);
+        };
+        $clean = $num($in['clean'] ?? '');
+        $minor = $num($in['minor'] ?? '');
+        $bonus = $num($in['existing_bonus'] ?? '');
+        if ($clean === null) {
             fail('bad_rate');
+        }
+        // A mixed load never earns more than a clean one, and waste that already reached Irisan
+        // earns only a quality bonus, never more than the full rate (rules: rates).
+        if (($minor !== null && $minor > $clean) || ($bonus !== null && $bonus > $clean)) {
+            fail('rate_order');
         }
         db()->prepare('INSERT INTO rates (effective_at, clean, minor, existing_bonus, changed_by) VALUES (?, ?, ?, ?, ?)')
             ->execute([$effective, $clean, $minor, $bonus, $admin['name'] ?? 'City Admin']);

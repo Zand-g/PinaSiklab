@@ -12,7 +12,17 @@ const T = () => ST_L[S.lang];
 const isOffline = () => S.demoOffline || !navigator.onLine;
 const go = (h) => { if (location.hash === '#' + h) render(); else location.hash = h; };
 const route = () => { const [name, arg] = location.hash.slice(1).split('/'); return { name: name || 'home', arg }; };
-const errText = (e) => T().e[e?.code] || T().e[e instanceof TypeError ? 'network' : 'server_error'];
+const errText = (e) => {
+  const text = T().e[e?.code] || T().e[e instanceof TypeError ? 'network' : 'server_error'];
+  // The server session ended: go back to the PIN screen. Queued loads stay on the phone and upload after sign-in.
+  if (e?.status === 401 && S.cache) {
+    S.cache = null;
+    saveState();
+    S.error = text;
+    setTimeout(render, 0);
+  }
+  return text;
+};
 const supplierById = (id) => S.cache?.suppliers.find((x) => x.id === id);
 const errorLine = () => (S.error ? `<p class="error" role="alert">${icon('warn', 22)}<span>${esc(S.error)}</span></p>` : '');
 const FLOW = ['scan', 'weigh', 'photo', 'grade', 'confirm'];
@@ -75,6 +85,7 @@ const SCREENS = {
       ${loads.length ? loads.map((l) => `<${l.id ? `button data-go="correct/${l.id}"` : 'div'} class="card">
         <span class="spread"><b>${esc(l.name)}</b><b class="nowrap">${kg(l.corrected_kg ?? l.net_kg)}</b></span>
         <span class="spread small"><span class="sub">${esc(fmtTime(l.occurred_at))} · ${esc(t.g[l.grade])}</span><span class="row">${icon(l.q ? 'clock' : 'check', 18)}${esc(l.err ? t.failedSync : l.q ? t.queued : t.synced)}</span></span>
+        ${l.err ? `<span class="error small" role="alert">${icon('warn', 18)}<span>${esc(t.e[l.err] || l.err)}</span></span>` : ''}
         ${l.flags ? `<span class="badge minor">${icon('warn', 16)}${esc(t.forReview)}</span>` : ''}
       </${l.id ? 'button' : 'div'}>`).join('') : `<p class="sub">${esc(t.noLoads)}</p>`}
     </div>

@@ -65,7 +65,9 @@ function activate(string $id, array $in, array $staff): array
         ->execute([$code, 'issued', 'To ' . $id, $staff['id'], now()]);
     db()->prepare("UPDATE suppliers SET status = 'active', tag = ?, ubak = ?, consent_at = ?, consent_by = ? WHERE id = ?")
         ->execute([$in['tag'], !empty($in['ubak']) ? 1 : 0, now(), $staff['id'], $id]);
-    foreach (array_filter(array_map('trim', explode("\n", (string) ($in['members'] ?? '')))) as $member) {
+    // Only co-ops have members; a vendor's form may still carry the field.
+    $isCoop = (get_supplier($id)['type'] ?? '') === 'coop';
+    foreach ($isCoop ? array_filter(array_map('trim', explode("\n", (string) ($in['members'] ?? '')))) : [] as $member) {
         db()->prepare('INSERT INTO coop_members (supplier_id, name) VALUES (?, ?)')->execute([$id, clean_text($member)]);
     }
     audit('staff ' . $staff['id'], 'activate', $id);
