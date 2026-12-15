@@ -36,9 +36,11 @@ Use this if Apache won't start, for example because Skype or IIS already uses po
 The launcher button does this for you. To do it in phpMyAdmin instead:
 
 1. Open [http://localhost/phpmyadmin/](http://localhost/phpmyadmin/).
-2. Create a database named `wasteledger_demo` with collation `utf8mb4_unicode_ci`.
-3. Select it, open **Import**, and import `database/schema.sql`.
-4. Import `database/seed.sql` the same way.
+2. Open **Import**.
+3. Import `database/wasteledger_demo.sql`.
+
+The single SQL file creates and selects the `wasteledger_demo` database automatically,
+so no database selection is required before importing.
 
 ## 5. Database settings
 

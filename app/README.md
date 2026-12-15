@@ -36,7 +36,7 @@ app/
 │   ├── css/                tokens.css, components.css
 │   ├── icons/              App icons for the tab, home screen and install
 │   └── images/             Logo and placeholder photo
-├── database/               schema.sql, seed.sql
+├── database/               wasteledger_demo.sql
 ├── js/
 │   ├── app.js              Launcher logic
 │   ├── core/utils.js       Shared helpers, icons, APP_ROOT

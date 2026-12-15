@@ -30,11 +30,9 @@ function install_demo_data(): void
     $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
     $pdo->exec('USE `' . DB_NAME . '`');
     $pdo->exec("SET time_zone = '+08:00'");
-    foreach (['schema.sql', 'seed.sql'] as $file) {
-        $sql = preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/../../database/' . $file));
-        foreach (array_filter(array_map('trim', explode(";\n", str_replace("\r\n", "\n", $sql)))) as $statement) {
-            $pdo->exec(rtrim($statement, ';'));
-        }
+    $sql = preg_replace('/^--.*$/m', '', file_get_contents(__DIR__ . '/../../database/wasteledger_demo.sql'));
+    foreach (array_filter(array_map('trim', explode(";\n", str_replace("\r\n", "\n", $sql)))) as $statement) {
+        $pdo->exec(rtrim($statement, ';'));
     }
 }
 
