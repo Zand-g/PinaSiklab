@@ -256,7 +256,6 @@ INSERT INTO settings (k, v, note) VALUES
  ('flag_jump_multiple', '3', 'Sample value: flag a load this many times above the supplier average'),
  ('demo_otp', '482619', 'Demo only; no SMS is really sent'),
  ('station_hotline', '[STATION HOTLINE]', 'Placeholder'),
- ('admin_pin', '9999', 'Demo only: City Admin PIN. Change before any real use.'),
  ('admin_name', 'City Admin', 'Name shown in the admin app and system log'),
  ('carbon_factor_kg_co2e_per_kg', '0.5800', 'Sample factor; replace with a verified local emission factor'),
  ('carbon_registry', 'Demo Carbon Registry', 'Sample registry name for issued credits');
