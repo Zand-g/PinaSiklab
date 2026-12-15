@@ -8,16 +8,16 @@ const A = {
 };
 
 const TABS = [
-  ['overview', 'Overview'],
-  ['suppliers', 'Suppliers'],
-  ['crates', 'Crates'],
-  ['staff', 'Staff'],
-  ['stations', 'Stations'],
-  ['payouts', 'Payouts'],
-  ['rates', 'Rates'],
-  ['carbon', 'Carbon Credits'],
-  ['logs', 'System Log'],
-  ['settings', 'Settings'],
+  ['overview', 'Overview', 'home'],
+  ['suppliers', 'Suppliers', 'user'],
+  ['crates', 'Crates', 'crate'],
+  ['staff', 'Staff', 'phone'],
+  ['stations', 'Stations', 'scale'],
+  ['payouts', 'Payouts', 'coin'],
+  ['rates', 'Rates', 'list'],
+  ['carbon', 'Carbon Credits', 'cloud'],
+  ['logs', 'System Log', 'clock'],
+  ['settings', 'Settings', 'help'],
 ];
 
 const ERR = {
@@ -70,6 +70,10 @@ function chip(label, attrs = '', cls = 'chip') {
   return `<button class="${cls}" ${attrs}>${esc(label)}</button>`;
 }
 
+function chipIcon(label, ico, attrs = '', cls = 'chip') {
+  return `<button class="${cls}" ${attrs}>${icon(ico, 17)}<span>${esc(label)}</span></button>`;
+}
+
 function notice() {
   return `${A.err ? `<p class="error" role="alert">${esc(A.err)}</p>` : ''}${A.msg ? `<p class="note" role="status">${esc(A.msg)}</p>` : ''}`;
 }
@@ -94,36 +98,37 @@ function pager() {
 
 function searchForm(placeholder) {
   return `<form id="search-form" class="admin-search">
-    <input name="q" value="${esc(A.q)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}">
-    <button class="chip" type="submit">Search</button>
-    ${A.q ? chip('Clear', 'data-act="clear-search" type="button"') : ''}
+    <div class="search-field"><span class="search-ico" aria-hidden="true">${icon('search', 20)}</span>
+      <input name="q" value="${esc(A.q)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"></div>
+    ${chipIcon('Search', 'search', 'type="submit"')}
+    ${A.q ? chipIcon('Clear', 'x', 'data-act="clear-search" type="button"') : ''}
   </form>`;
 }
 
 // ---- Overview ----
 function overviewHtml() {
   const c = A.state?.counts || {};
-  const stat = (label, value) => `<div class="admin-stat"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  const stat = (label, value, ico) => `<div class="admin-stat"><i class="stat-ico" aria-hidden="true">${icon(ico, 19)}</i><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   const recent = A.state?.recent || [];
   const carbon = A.state?.carbon_recent || [];
   return `<section class="admin-grid">
-    ${stat('Active suppliers', c.active_suppliers ?? 0)}
-    ${stat('Pending applications', c.pending_suppliers ?? 0)}
-    ${stat('Active crates', c.active_crates ?? 0)}
-    ${stat('Active staff', c.staff ?? 0)}
-    ${stat('Active stations', c.stations ?? 0)}
-    ${stat('Pending payouts', c.pending_payouts ?? 0)}
-    ${stat('Carbon credits issued (t CO2e)', Number(c.carbon_issued_tonnes || 0).toFixed(4))}
-    ${stat('Carbon credits retired (t CO2e)', Number(c.carbon_retired_tonnes || 0).toFixed(4))}
+    ${stat('Active suppliers', c.active_suppliers ?? 0, 'user')}
+    ${stat('Pending applications', c.pending_suppliers ?? 0, 'clock')}
+    ${stat('Active crates', c.active_crates ?? 0, 'crate')}
+    ${stat('Active staff', c.staff ?? 0, 'phone')}
+    ${stat('Active stations', c.stations ?? 0, 'scale')}
+    ${stat('Pending payouts', c.pending_payouts ?? 0, 'coin')}
+    ${stat('Carbon credits issued (t CO2e)', Number(c.carbon_issued_tonnes || 0).toFixed(4), 'cloud')}
+    ${stat('Carbon credits retired (t CO2e)', Number(c.carbon_retired_tonnes || 0).toFixed(4), 'check')}
   </section>
   <section class="card">
-    <div class="spread"><div><h2>Recent system activity</h2><p class="sub small">Every sign-in, change, correction and approval is written here. It cannot be edited.</p></div>${chip('Open system log', 'data-tab="logs"')}</div>
+    <div class="spread"><div><h2>Recent system activity</h2><p class="sub small">Every sign-in, change, correction and approval is written here. It cannot be edited.</p></div>${chipIcon('Open system log', 'clock', 'data-tab="logs"')}</div>
     ${recent.length ? table(['Time', 'Actor', 'Action', 'Entity', 'Detail'], recent.map((r) => [
       esc(fmtDateTime(r.created_at)), esc(r.actor), esc(r.action), esc(`${r.entity_type || '—'}${r.entity_id ? ' · ' + r.entity_id : ''}`), esc(r.detail || '—'),
     ])) : '<p class="admin-empty">No activity yet.</p>'}
   </section>
   <section class="card">
-    <div class="spread"><div><h2>Carbon credit batches</h2><p class="sub small">Only accepted, facility-confirmed loads from additional suppliers are counted.</p></div>${chip('Open carbon credits', 'data-tab="carbon"')}</div>
+    <div class="spread"><div><h2>Carbon credit batches</h2><p class="sub small">Only accepted, facility-confirmed loads from additional suppliers are counted.</p></div>${chipIcon('Open carbon credits', 'cloud', 'data-tab="carbon"')}</div>
     ${carbon.length ? table(['Credit', 'Period', 'Basis', 't CO2e', 'Status'], carbon.map((r) => [
       esc(r.credit_no), `${esc(r.period_start)} to ${esc(r.period_end)}`, esc(kg(r.basis_kg)), Number(r.tonnes_co2e).toFixed(4), badge(r.status),
     ])) : '<p class="admin-empty">No carbon credit batches yet.</p>'}
@@ -200,7 +205,7 @@ function genericHtml(entity) {
   const rows = A.data?.rows || [];
   return `<section class="card">
     <div class="spread"><div><h2>${esc(def.title)}</h2><p class="sub small">${esc(def.sub)}</p></div>
-      ${def.create ? `<button class="btn compact" data-act="new" data-entity="${entity}">${esc(def.create)}</button>` : ''}</div>
+      ${def.create ? `<button class="btn compact" data-act="new" data-entity="${entity}">${icon('plus', 18)}<span>${esc(def.create)}</span></button>` : ''}</div>
     ${searchForm(def.search)}
     ${rows.length ? table(def.headers, rows.map(def.row)) : `<p class="admin-empty">${A.data ? 'No matches.' : 'Loading…'}</p>`}
     ${pager()}
@@ -215,7 +220,7 @@ function payoutsHtml() {
   const funding = A.state?.settings?.find((s) => s.k === 'funding_active')?.v === '1';
   return `<section class="card">
     <div class="spread"><div><h2>Payouts</h2><p class="sub small">Threshold ${esc(peso(threshold))} · Funding source ${funding ? 'active' : 'blocked'}</p></div>
-      <div class="admin-actions">${chip('Generate payout list', 'data-act="payout-generate"')}${chip('Approve list', 'data-act="payout-approve"')}</div></div>
+      <div class="admin-actions">${chipIcon('Generate payout list', 'plus', 'data-act="payout-generate"')}${chipIcon('Approve list', 'check', 'data-act="payout-approve"')}</div></div>
     ${searchForm('Search reference, supplier or status')}
     ${rows.length ? table(['Reference', 'Supplier', 'Amount', 'Status', 'Approved', 'Actions'], rows.map((r) => {
       const acts = [];
@@ -236,14 +241,14 @@ function carbonHtml() {
   const rows = A.data?.rows || [];
   const factor = A.state?.settings?.find((s) => s.k === 'carbon_factor_kg_co2e_per_kg')?.v || '0.5800';
   const registry = A.state?.settings?.find((s) => s.k === 'carbon_registry')?.v || '';
-  const stat = (label, value) => `<div class="admin-stat"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  const stat = (label, value, ico) => `<div class="admin-stat"><i class="stat-ico" aria-hidden="true">${icon(ico, 19)}</i><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   return `<section class="admin-grid">
-    ${stat('Draft batches', c.carbon_draft ?? 0)}
-    ${stat('Verified batches', c.carbon_verified ?? 0)}
-    ${stat('Issued batches', c.carbon_issued ?? 0)}
-    ${stat('Retired batches', c.carbon_retired ?? 0)}
-    ${stat('Issued t CO2e', Number(c.carbon_issued_tonnes || 0).toFixed(4))}
-    ${stat('Retired t CO2e', Number(c.carbon_retired_tonnes || 0).toFixed(4))}
+    ${stat('Draft batches', c.carbon_draft ?? 0, 'clock')}
+    ${stat('Verified batches', c.carbon_verified ?? 0, 'check')}
+    ${stat('Issued batches', c.carbon_issued ?? 0, 'cloud')}
+    ${stat('Retired batches', c.carbon_retired ?? 0, 'coin')}
+    ${stat('Issued t CO2e', Number(c.carbon_issued_tonnes || 0).toFixed(4), 'cloud')}
+    ${stat('Retired t CO2e', Number(c.carbon_retired_tonnes || 0).toFixed(4), 'check')}
   </section>
   <section class="card">
     <h2>Generate a carbon credit batch</h2>
@@ -255,7 +260,7 @@ function carbonHtml() {
         <label class="field">Factor (kg CO2e per kg)<input type="number" name="factor" step="0.0001" min="0.0001" max="10" value="${esc(factor)}" required></label>
         <label class="field">Notes<input name="notes" maxlength="240" placeholder="Optional"></label>
       </div>
-      <button class="btn compact" type="submit">Generate draft</button>
+      <button class="btn compact" type="submit">${icon('plus', 18)}<span>Generate draft</span></button>
     </form>
   </section>
   <section class="card">
@@ -416,7 +421,7 @@ function loginHtml() {
     ${notice()}
     <form id="admin-login-form">
       <label class="field">Admin PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus></label>
-      <button class="btn compact" type="submit">Sign in</button>
+      <button class="btn compact" type="submit">${icon('check', 18)}<span>Sign in</span></button>
     </form>
     <p class="sub small center">Demo PIN: 9999</p>
     <p class="center"><a href="${APP_ROOT}index.html">Back to launcher</a></p>
@@ -426,12 +431,12 @@ function loginHtml() {
 function toolbar() {
   return `<header class="admin-toolbar">
     <div class="row"><img src="${APP_ROOT}assets/images/logo.png" alt="" width="56" height="56"><div><h1>WasteLedger City Admin</h1><p class="sub">${esc(A.admin?.name || 'City Admin')} · sample data only</p></div></div>
-    <div class="admin-actions"><a class="chip" href="${APP_ROOT}index.html">Launcher</a>${chip('Sign out', 'data-act="logout"')}</div>
+    <div class="admin-actions"><a class="chip" href="${APP_ROOT}index.html">${icon('home', 17)}<span>Launcher</span></a>${chipIcon('Sign out', 'logout', 'data-act="logout"')}</div>
   </header>`;
 }
 
 function tabs() {
-  return `<nav class="admin-tabs" aria-label="Admin sections">${TABS.map(([key, label]) => `<button class="admin-tab" data-tab="${key}" ${A.tab === key ? 'aria-current="page"' : ''}>${esc(label)}</button>`).join('')}</nav>`;
+  return `<nav class="admin-tabs" aria-label="Admin sections">${TABS.map(([key, label, ico]) => `<button class="admin-tab" data-tab="${key}" ${A.tab === key ? 'aria-current="page"' : ''}>${icon(ico, 18)}<span>${esc(label)}</span></button>`).join('')}</nav>`;
 }
 
 function content() {
